@@ -1,0 +1,44 @@
+ <mat-card class="group h-full overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <a [routerLink]="['/recipes', recipe().id]" class="block relative overflow-hidden">
+        <img [src]="recipe().image || 'https://placehold.co/400x300?text=No+image'"
+             [alt]="recipe().name"
+             loading="lazy"
+             class="w-full h-48 object-cover transition duration-500 group-hover:scale-110" />
+        @if (recipe().difficulty) {
+          <span class="absolute top-2 right-2 rounded-full px-2 py-0.5 text-xs font-semibold"
+                [class]="badgeClass()">
+            {{ recipe().difficulty }}
+          </span>
+        }
+      </a>
+
+      <mat-card-content class="p-4 flex flex-col gap-2">
+        <div class="flex items-start justify-between gap-2">
+          <a [routerLink]="['/recipes', recipe().id]"
+             class="font-semibold no-underline leading-tight transition-colors group-hover:text-orange-600">
+            {{ recipe().name }}
+          </a>
+          <app-favorite-button [recipe]="recipe()" />
+        </div>
+
+        @if (recipe().cuisine) {
+          <p class="text-sm text-gray-500">{{ recipe().cuisine }}</p>
+        }
+
+        <div class="flex items-center gap-4 text-sm text-gray-600">
+          @if (recipe().rating) {
+            <span class="flex items-center gap-1">
+              <mat-icon class="!size-4 !text-base text-amber-500">star</mat-icon>
+              {{ recipe().rating!.toFixed(1) }}
+            </span>
+          }
+          @if (totalTime()) {
+            <span class="flex items-center gap-1">
+              <mat-icon class="!size-4 !text-base">schedule</mat-icon>
+              {{ totalTime() }} min
+            </span>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  

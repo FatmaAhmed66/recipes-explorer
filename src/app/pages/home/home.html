@@ -1,0 +1,106 @@
+<h1 class="text-2xl font-bold mb-4">Discover recipes</h1>
+
+<!-- Filters -->
+<form [formGroup]="filters" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-x-4">
+  <mat-form-field appearance="outline" class="sm:col-span-2 lg:col-span-2">
+    <mat-label>Search recipes</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput formControlName="q" placeholder="Pizza, pasta, salad..." />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Tag</mat-label>
+    <mat-select formControlName="tag">
+      <mat-option value="">All</mat-option>
+      @for (t of tags(); track t) {
+        <mat-option [value]="t">{{ t }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Meal type</mat-label>
+    <mat-select formControlName="mealType">
+      <mat-option value="">All</mat-option>
+      @for (m of mealTypes; track m) {
+        <mat-option [value]="m">{{ m }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Cuisine</mat-label>
+    <mat-select formControlName="cuisine">
+      <mat-option value="">All</mat-option>
+      @for (c of cuisines(); track c) {
+        <mat-option [value]="c">{{ c }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Difficulty</mat-label>
+    <mat-select formControlName="difficulty">
+      <mat-option value="">All</mat-option>
+      @for (d of difficulties; track d) {
+        <mat-option [value]="d">{{ d }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="lg:col-span-2">
+    <mat-label>Sort by</mat-label>
+    <mat-select formControlName="sort">
+      @for (s of sortOptions; track s.value) {
+        <mat-option [value]="s.value">{{ s.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</form>
+
+@if (hasActiveFilters()) {
+  <div class="mb-4">
+    <button mat-stroked-button type="button" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon> Clear filters
+    </button>
+  </div>
+}
+
+<!-- States -->
+@if (loading()) {
+  <div class="flex justify-center py-20" role="status" aria-label="Loading recipes">
+    <mat-spinner diameter="48" />
+  </div>
+} @else if (error()) {
+  <div class="flex flex-col items-center text-center gap-3 py-16">
+    <mat-icon class="!size-16 !text-6xl text-red-400">error_outline</mat-icon>
+    <h2 class="text-xl font-semibold">Something went wrong</h2>
+    <p class="text-gray-500">We couldn't load the recipes. Check your connection and try again.</p>
+    <button mat-flat-button type="button" (click)="load(true)">Try again</button>
+  </div>
+} @else if (visible().length === 0) {
+  <div class="flex flex-col items-center text-center gap-3 py-16">
+    <mat-icon class="!size-16 !text-6xl text-gray-400">search_off</mat-icon>
+    <h2 class="text-xl font-semibold">No recipes found</h2>
+    <p class="text-gray-500">Try a different search or remove some filters.</p>
+    <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+  </div>
+} @else {
+  <p class="text-sm text-gray-500 mb-3" aria-live="polite">
+    Showing {{ visible().length }} recipes
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    @for (recipe of visible(); track recipe.id) {
+      <app-recipe-card [recipe]="recipe" />
+    }
+  </div>
+
+  @if (hasMore()) {
+    <div class="flex justify-center mt-8">
+      <button mat-flat-button type="button" [disabled]="loadingMore()" (click)="load(false)">
+        {{ loadingMore() ? 'Loading...' : 'Load more' }}
+      </button>
+    </div>
+  }
+}

@@ -1,0 +1,123 @@
+<div class="max-w-3xl mx-auto py-6">
+  <h1 class="text-2xl font-bold mb-6">Add a new recipe</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Recipe name</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      } @else if (form.controls.name.hasError('minlength')) {
+        <mat-error>At least 3 characters</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Image URL (optional)</mat-label>
+      <input matInput formControlName="image" />
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Cuisine</mat-label>
+        <input matInput formControlName="cuisine" placeholder="Italian" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Difficulty</mat-label>
+        <mat-select formControlName="difficulty">
+          @for (d of difficulties; track d) {
+            <mat-option [value]="d">{{ d }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Meal type</mat-label>
+      <mat-select formControlName="mealType" multiple>
+        @for (m of mealTypes; track m) {
+          <mat-option [value]="m">{{ m }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Prep time (min)</mat-label>
+        <input matInput type="number" formControlName="prepTimeMinutes" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cook time (min)</mat-label>
+        <input matInput type="number" formControlName="cookTimeMinutes" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Servings</mat-label>
+        <input matInput type="number" formControlName="servings" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Tags (comma separated)</mat-label>
+      <input matInput formControlName="tags" placeholder="Pasta, Italian, Quick" />
+    </mat-form-field>
+
+    <!-- Ingredients -->
+    <section>
+      <h2 class="font-semibold mb-2">Ingredients</h2>
+      <div formArrayName="ingredients" class="flex flex-col">
+        @for (ctrl of ingredients.controls; track $index) {
+          <div class="flex items-start gap-2">
+            <mat-form-field appearance="outline" class="flex-1">
+              <mat-label>Ingredient {{ $index + 1 }}</mat-label>
+              <input matInput [formControlName]="$index" />
+              <mat-error>Required</mat-error>
+            </mat-form-field>
+            <button mat-icon-button type="button" class="mt-2"
+                    aria-label="Remove ingredient"
+                    [disabled]="ingredients.length === 1"
+                    (click)="removeIngredient($index)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+      <button mat-stroked-button type="button" (click)="addIngredient()">
+        <mat-icon>add</mat-icon> Add ingredient
+      </button>
+    </section>
+
+    <!-- Instructions -->
+    <section>
+      <h2 class="font-semibold mb-2 mt-2">Instructions</h2>
+      <div formArrayName="instructions" class="flex flex-col">
+        @for (ctrl of instructions.controls; track $index) {
+          <div class="flex items-start gap-2">
+            <mat-form-field appearance="outline" class="flex-1">
+              <mat-label>Step {{ $index + 1 }}</mat-label>
+              <textarea matInput rows="2" [formControlName]="$index"></textarea>
+              <mat-error>Required</mat-error>
+            </mat-form-field>
+            <button mat-icon-button type="button" class="mt-2"
+                    aria-label="Remove step"
+                    [disabled]="instructions.length === 1"
+                    (click)="removeStep($index)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+      <button mat-stroked-button type="button" (click)="addStep()">
+        <mat-icon>add</mat-icon> Add step
+      </button>
+    </section>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <a mat-button routerLink="/">Cancel</a>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Save recipe' }}
+      </button>
+    </div>
+  </form>
+</div>
